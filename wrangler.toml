@@ -1,0 +1,16 @@
+name = "haven-pdf-summary-worker"
+main = "index.mjs"
+compatibility_date = "2026-12-13"
+
+[[durable_objects.bindings]]
+name = "DAILY_QUOTA"
+class_name = "DailyQuota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyQuota"]
+
+[[ratelimits]]
+name = "IP_LIMITER"
+namespace_id = "62714"
+simple = { limit = 5, period = 60 }

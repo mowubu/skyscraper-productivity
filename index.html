@@ -20,6 +20,7 @@
         <button class="nav-link active" data-view="timer" aria-label="Timer"><span class="nav-icon">◷</span><span>Timer</span></button>
         <button class="nav-link" data-view="habits" aria-label="Habits"><span class="nav-icon">▦</span><span>Habits</span></button>
         <button class="nav-link" data-view="mood" aria-label="Mood"><span class="nav-icon">☺</span><span>Mood</span></button>
+        <button class="nav-link" data-view="pdf" aria-label="PDF summaries"><span class="nav-icon">✦</span><span>PDF summaries</span></button>
         <button class="nav-link" data-view="statistics" aria-label="Statistics"><span class="nav-icon">⌁</span><span>Statistics</span></button>
       </nav>
       <div class="sidebar-bottom">
@@ -186,6 +187,64 @@
         </form>
       </section>
 
+      <section class="view-panel" id="view-pdf" aria-labelledby="pageTitle" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">READ WITH LESS FRICTION</p><h2>Summarize a PDF</h2><p class="section-subtitle">Turn a long document into clear takeaways or study notes.</p></div>
+        </div>
+        <div class="pdf-layout">
+          <article class="pdf-card">
+            <div class="card-title-row"><div><p class="eyebrow">PRIVATE ACCESS</p><h3>Connect your summary service</h3></div><span class="pdf-lock" aria-hidden="true">⌑</span></div>
+            <p class="pdf-description">Your private access code is checked by the server and kept only for this browser tab. Never enter your Gemini API key here.</p>
+            <form class="pdf-connection-form" id="pdfConnectionForm">
+              <label for="pdfWorkerUrl">Worker URL
+                <input id="pdfWorkerUrl" type="url" inputmode="url" placeholder="https://your-worker.workers.dev" autocomplete="url" required>
+              </label>
+              <label for="pdfAccessCode">Private access code
+                <input id="pdfAccessCode" type="password" minlength="24" maxlength="128" autocomplete="off" placeholder="Enter your private code" required>
+              </label>
+              <div class="pdf-connection-actions">
+                <button class="button button-secondary" id="pdfConnectButton" type="submit">Connect</button>
+                <button class="button button-secondary" id="pdfDisconnectButton" type="button">Disconnect</button>
+              </div>
+            </form>
+            <p class="pdf-status" id="pdfConnectionStatus" role="status" aria-live="polite">Set up your private Worker before connecting.</p>
+          </article>
+
+          <article class="pdf-card">
+            <div class="card-title-row"><div><p class="eyebrow">YOUR DOCUMENT</p><h3>Choose a PDF</h3></div><span class="pdf-lock" aria-hidden="true">↥</span></div>
+            <p class="pdf-description">The PDF is read in your browser. Only its extracted text is sent to your connected AI service after you choose Summarize.</p>
+            <label class="pdf-file-picker" for="pdfFileInput">
+              <span class="pdf-upload-icon" aria-hidden="true">＋</span>
+              <strong>Choose a PDF file</strong>
+              <span>Up to 15 MB and 200 pages</span>
+              <input id="pdfFileInput" type="file" accept="application/pdf,.pdf">
+            </label>
+            <p class="pdf-status" id="pdfUploadStatus" role="status" aria-live="polite">Text-based PDFs work best. Scanned pages and password-protected PDFs are not supported.</p>
+            <details class="pdf-text-preview" id="pdfTextPreviewDetails" hidden>
+              <summary id="pdfFileSummary">Extracted text preview</summary>
+              <pre id="pdfTextPreview"></pre>
+            </details>
+          </article>
+
+          <article class="pdf-card pdf-summary-card">
+            <div class="card-title-row"><div><p class="eyebrow">YOUR SUMMARY</p><h3>Make it useful</h3></div></div>
+            <div class="pdf-summary-controls">
+              <label for="pdfSummaryStyle">Summary style
+                <select id="pdfSummaryStyle">
+                  <option value="brief">Quick summary</option>
+                  <option value="detailed">Detailed overview</option>
+                  <option value="study">Study notes</option>
+                </select>
+              </label>
+              <button class="button button-primary" id="pdfSummarizeButton" type="button" disabled>Summarize PDF <span>→</span></button>
+            </div>
+            <p class="pdf-privacy-note">Don’t use confidential documents. When you summarize, extracted text goes to your Worker and then Google Gemini; Haven does not save the PDF, text, or summary. Google’s free tier may use prompts to improve its products, so read its terms first. Your Worker allows 10 summaries per UTC day total and applies an approximate limit of 5 requests per minute per IP. Quotas and possible provider charges still apply.</p>
+            <p class="pdf-status" id="pdfSummaryStatus" role="status" aria-live="polite"></p>
+            <div class="pdf-summary-output" id="pdfSummaryOutput" hidden></div>
+          </article>
+        </div>
+      </section>
+
       <section class="view-panel" id="view-statistics" aria-labelledby="pageTitle" hidden>
         <div class="section-heading">
           <div><p class="eyebrow">NOTICE HOW FAR YOU'VE COME</p><h2>Your progress</h2><p class="section-subtitle">A reflection of all the effort you've been putting in.</p></div>
@@ -223,6 +282,7 @@
     <button class="nav-link active" data-view="timer" aria-label="Timer"><span class="nav-icon">◷</span><span>Timer</span></button>
     <button class="nav-link" data-view="habits" aria-label="Habits"><span class="nav-icon">▦</span><span>Habits</span></button>
     <button class="nav-link" data-view="mood" aria-label="Mood"><span class="nav-icon">☺</span><span>Mood</span></button>
+    <button class="nav-link" data-view="pdf" aria-label="PDF summaries"><span class="nav-icon">✦</span><span>PDF</span></button>
     <button class="nav-link" data-view="statistics" aria-label="Statistics"><span class="nav-icon">⌁</span><span>Stats</span></button>
   </nav>
   <dialog id="habitDialog" class="app-dialog">

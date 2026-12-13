@@ -35,8 +35,15 @@
     timer: "Make today count",
     habits: "Build a little consistency",
     mood: "Make space for how you feel",
+    pdf: "Make reading feel lighter",
     statistics: "Look at you, showing up"
   };
+  const PDF_API_URL_KEY = "haven-pdf-worker-url";
+  const PDF_ACCESS_CODE_KEY = "haven-pdf-access-code";
+  const PDF_JS_VERSION = "6.5.438";
+  const PDF_MAX_BYTES = 15 * 1024 * 1024;
+  const PDF_MAX_PAGES = 200;
+  const PDF_MAX_TEXT_CHARACTERS = 40000;
   let todayKey = localDateKey(new Date());
   let selectedMoodDate = todayKey;
   let calendarMonth = new Date();
@@ -51,6 +58,15 @@
   let saveErrorShown = false;
   let lastTimerRenderState = null;
   let lastLiveStatsRefresh = 0;
+  let pdfJsPromise = null;
+  let pdfWorkerOrigin = "";
+  let pdfAccessCode = "";
+  let pdfExtractedText = "";
+  let pdfLoading = false;
+  let pdfSummarizing = false;
+  let pdfConnected = false;
+  let pdfOperationId = 0;
+  let pdfSummaryController = null;
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -355,6 +371,274 @@
     button.addEventListener("click", () => switchView(button.dataset.view));
   });
   $$("[data-go]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.go)));
+
+  function getPdfWorkerOrigin(value) {
+    let url;
+    try {
+      url = new URL(value.trim());
+    } catch {
+      throw new Error("Enter the HTTPS URL of your summary Worker.");
+    }
+    const localHost = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    if ((url.protocol !== "https:" && !(localHost && url.protocol === "http:")) ||
+      url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+      throw new Error("Enter only your Worker’s base URL (HTTPS, or localhost for testing).");
+    }
+    return url.origin;
+  }
+
+  function updatePdfControls() {
+    const connectionBusy = pdfConnecting || pdfLoading || pdfSummarizing;
+    $("#pdfFileInput").disabled = pdfLoading;
+    $("#pdfWorkerUrl").disabled = connectionBusy;
+    $("#pdfAccessCode").disabled = connectionBusy;
+    $("#pdfConnectButton").disabled = connectionBusy;
+    $("#pdfDisconnectButton").disabled = connectionBusy;
+    $("#pdfSummarizeButton").disabled = !pdfConnected || !pdfExtractedText || pdfSummarizing;
+  }
+
+  let pdfConnecting = false;
+
+  function setPdfConnectionStatus(message, isError = false) {
+    const status = $("#pdfConnectionStatus");
+    status.textContent = message;
+    status.classList.toggle("error", isError);
+  }
+
+  function setPdfSummaryStatus(message, isError = false) {
+    const status = $("#pdfSummaryStatus");
+    status.textContent = message;
+    status.classList.toggle("error", isError);
+  }
+
+  $("#pdfConnectionForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (pdfConnecting) return;
+    pdfConnecting = true;
+    pdfConnected = false;
+    updatePdfControls();
+    setPdfConnectionStatus("Checking your Worker…");
+    try {
+      const origin = getPdfWorkerOrigin($("#pdfWorkerUrl").value);
+      const accessCode = $("#pdfAccessCode").value.trim();
+      if (accessCode.length < 24 || accessCode.length > 128) {
+        throw new Error("The access code must be between 24 and 128 characters.");
+      }
+      const response = await fetch(`${origin}/api/health`, {
+        headers: { Authorization: `Bearer ${accessCode}` },
+        cache: "no-store"
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(typeof result.error === "string" ? result.error : "The Worker could not be reached.");
+      }
+      if (result.ready !== true) throw new Error("The Worker is not fully configured yet.");
+      pdfWorkerOrigin = origin;
+      pdfAccessCode = accessCode;
+      pdfConnected = true;
+      try {
+        localStorage.setItem(PDF_API_URL_KEY, origin);
+        sessionStorage.setItem(PDF_ACCESS_CODE_KEY, accessCode);
+      } catch (error) {
+        console.warn("Haven could not remember the PDF connection for this tab:", error);
+      }
+      setPdfConnectionStatus("Connected. Your access code stays in this tab only.");
+    } catch (error) {
+      pdfWorkerOrigin = "";
+      pdfAccessCode = "";
+      setPdfConnectionStatus(error.message || "Could not connect. Check the URL and access code.", true);
+    } finally {
+      pdfConnecting = false;
+      updatePdfControls();
+    }
+  });
+
+  $("#pdfWorkerUrl").addEventListener("input", () => {
+    pdfConnected = false;
+    updatePdfControls();
+  });
+  $("#pdfAccessCode").addEventListener("input", () => {
+    pdfConnected = false;
+    updatePdfControls();
+  });
+
+  $("#pdfDisconnectButton").addEventListener("click", () => {
+    clearPdfSummary();
+    pdfConnected = false;
+    pdfWorkerOrigin = "";
+    pdfAccessCode = "";
+    $("#pdfAccessCode").value = "";
+    try {
+      sessionStorage.removeItem(PDF_ACCESS_CODE_KEY);
+      setPdfConnectionStatus("Disconnected. The access code was removed from this tab.");
+    } catch (error) {
+      console.error("Haven could not clear the PDF access code from this tab:", error);
+      setPdfConnectionStatus("Disconnected for now, but this tab could not clear the saved code. Close the tab to remove it.", true);
+    }
+    updatePdfControls();
+  });
+
+  try {
+    $("#pdfWorkerUrl").value = localStorage.getItem(PDF_API_URL_KEY) || "";
+    pdfAccessCode = sessionStorage.getItem(PDF_ACCESS_CODE_KEY) || "";
+    $("#pdfAccessCode").value = pdfAccessCode;
+  } catch (error) {
+    console.warn("Haven could not restore the PDF connection settings:", error);
+  }
+
+  function getPdfJs() {
+    if (!pdfJsPromise) {
+      pdfJsPromise = import(`https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDF_JS_VERSION}/pdf.min.mjs`)
+        .then((pdfjs) => {
+          pdfjs.GlobalWorkerOptions.workerSrc =
+            `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDF_JS_VERSION}/pdf.worker.min.mjs`;
+          return pdfjs;
+        })
+        .catch((error) => {
+          pdfJsPromise = null;
+          throw error;
+        });
+    }
+    return pdfJsPromise;
+  }
+
+  function clearPdfSummary() {
+    pdfOperationId += 1;
+    if (pdfSummaryController) pdfSummaryController.abort();
+    pdfSummaryController = null;
+    pdfSummarizing = false;
+    $("#pdfSummaryOutput").textContent = "";
+    $("#pdfSummaryOutput").hidden = true;
+    setPdfSummaryStatus("");
+    updatePdfControls();
+  }
+
+  $("#pdfFileInput").addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    clearPdfSummary();
+    const operationId = ++pdfOperationId;
+    pdfExtractedText = "";
+    $("#pdfTextPreviewDetails").hidden = true;
+    $("#pdfTextPreview").textContent = "";
+    pdfLoading = true;
+    updatePdfControls();
+    $("#pdfUploadStatus").classList.remove("error");
+
+    try {
+      if (!file.name.toLowerCase().endsWith(".pdf") || file.size === 0) {
+        throw new Error("Choose a non-empty PDF file.");
+      }
+      if (file.size > PDF_MAX_BYTES) throw new Error("This PDF is larger than the 15 MB limit.");
+      $("#pdfUploadStatus").textContent = "Reading your PDF in this browser…";
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const header = new TextDecoder().decode(bytes.subarray(0, 1024));
+      if (!header.includes("%PDF-")) throw new Error("This file does not look like a valid PDF.");
+
+      const pdfjs = await getPdfJs();
+      const loadingTask = pdfjs.getDocument({ data: bytes });
+      const pdf = await loadingTask.promise;
+      const pageCount = pdf.numPages;
+      if (pageCount > PDF_MAX_PAGES) {
+        await loadingTask.destroy();
+        throw new Error(`This PDF has ${pageCount} pages. The limit is ${PDF_MAX_PAGES} pages.`);
+      }
+
+      const pages = [];
+      let totalCharacters = 0;
+      for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+        if (operationId !== pdfOperationId) {
+          await loadingTask.destroy();
+          return;
+        }
+        $("#pdfUploadStatus").textContent = `Extracting text from page ${pageNumber} of ${pageCount}…`;
+        const page = await pdf.getPage(pageNumber);
+        const content = await page.getTextContent();
+        const text = content.items.map((item) => {
+          if (typeof item.str !== "string") return "";
+          return `${item.str}${item.hasEOL ? "\n" : " "}`;
+        }).join("").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+        if (text) {
+          const pageChunk = `Page ${pageNumber}\n${text}`;
+          totalCharacters += pageChunk.length + (pages.length ? 2 : 0);
+          if (totalCharacters > PDF_MAX_TEXT_CHARACTERS) {
+            await loadingTask.destroy();
+            throw new Error("This PDF has more than 40,000 characters of text. Split it into smaller sections.");
+          }
+          pages.push(pageChunk);
+        }
+      }
+      await loadingTask.destroy();
+      if (operationId !== pdfOperationId) return;
+      pdfExtractedText = pages.join("\n\n").trim();
+      if (!pdfExtractedText) {
+        throw new Error("No selectable text was found. Scanned PDFs need OCR, which Haven does not support yet.");
+      }
+      $("#pdfTextPreview").textContent = pdfExtractedText.slice(0, 1800) +
+        (pdfExtractedText.length > 1800 ? "\n\n… Preview shortened. The full extracted text will be summarized." : "");
+      const pageLabel = pageCount === 1 ? "page" : "pages";
+      $("#pdfFileSummary").textContent = `${file.name} · ${pageCount} ${pageLabel} · ${pdfExtractedText.length.toLocaleString()} characters`;
+      $("#pdfTextPreviewDetails").hidden = false;
+      $("#pdfUploadStatus").textContent = "Text extracted on this device. Nothing is sent until you choose Summarize PDF.";
+    } catch (error) {
+      if (operationId !== pdfOperationId) return;
+      pdfExtractedText = "";
+      $("#pdfUploadStatus").textContent = error.message || "Could not read this PDF. Try another file.";
+      $("#pdfUploadStatus").classList.add("error");
+    } finally {
+      if (operationId === pdfOperationId) {
+        pdfLoading = false;
+        updatePdfControls();
+      }
+    }
+  });
+
+  $("#pdfSummarizeButton").addEventListener("click", async () => {
+    if (!pdfConnected || !pdfExtractedText || pdfSummarizing) return;
+    const operationId = ++pdfOperationId;
+    pdfSummarizing = true;
+    pdfSummaryController = new AbortController();
+    updatePdfControls();
+    $("#pdfSummaryOutput").textContent = "";
+    $("#pdfSummaryOutput").hidden = true;
+    setPdfSummaryStatus("Summarizing… Your document text is being sent to the configured AI service.");
+    try {
+      const response = await fetch(`${pdfWorkerOrigin}/api/summarize`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${pdfAccessCode}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          text: pdfExtractedText,
+          style: $("#pdfSummaryStyle").value
+        }),
+        signal: pdfSummaryController.signal,
+        cache: "no-store"
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(typeof result.error === "string" ? result.error : "The AI service could not summarize this PDF.");
+      }
+      if (typeof result.summary !== "string" || !result.summary.trim()) {
+        throw new Error("The AI service returned an empty summary. Try again with a shorter PDF.");
+      }
+      if (operationId !== pdfOperationId) return;
+      $("#pdfSummaryOutput").textContent = result.summary;
+      $("#pdfSummaryOutput").hidden = false;
+      setPdfSummaryStatus("Summary ready. Haven did not save it.");
+    } catch (error) {
+      if (operationId !== pdfOperationId || error.name === "AbortError") return;
+      setPdfSummaryStatus(error.message || "Could not reach the AI service. Check your connection.", true);
+    } finally {
+      if (operationId === pdfOperationId) {
+        pdfSummarizing = false;
+        pdfSummaryController = null;
+        updatePdfControls();
+      }
+    }
+  });
 
   function applyTheme() {
     document.documentElement.dataset.theme = data.theme;
