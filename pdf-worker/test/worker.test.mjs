@@ -8,7 +8,7 @@ const ACCESS_CODE = "test-access-code-that-is-long-enough";
 function createEnvironment({ quotaAllowed = true, rateAllowed = true } = {}) {
   const state = { quotaCalls: 0 };
   const env = {
-    HAVEN_ACCESS_CODE: ACCESS_CODE,
+    SKYSCRAPER_ACCESS_CODE: ACCESS_CODE,
     GEMINI_API_KEY: "test-only-key",
     IP_LIMITER: { limit: async () => ({ success: rateAllowed }) },
     DAILY_QUOTA: {
