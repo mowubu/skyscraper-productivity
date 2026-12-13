@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Haven — Make room for better days</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Haven home">
+        <span class="brand-mark">h</span>
+        <span>haven<span class="brand-dot">.</span></span>
+      </a>
+      <p class="sidebar-label">YOUR SPACE</p>
+      <nav class="primary-nav">
+        <button class="nav-link active" data-view="timer" aria-label="Timer"><span class="nav-icon">◷</span><span>Timer</span></button>
+        <button class="nav-link" data-view="habits" aria-label="Habits"><span class="nav-icon">▦</span><span>Habits</span></button>
+        <button class="nav-link" data-view="mood" aria-label="Mood"><span class="nav-icon">☺</span><span>Mood</span></button>
+        <button class="nav-link" data-view="statistics" aria-label="Statistics"><span class="nav-icon">⌁</span><span>Statistics</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-quote"><span class="quote-mark">“</span><p>Small steps every day add up to remarkable change.</p><span class="quote-credit">— James Clear</span></div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode"><span id="themeIcon">☾</span><span id="themeLabel">Dark mode</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="todayLabel">YOUR DAILY SPACE</p>
+          <h1 id="pageTitle">Make today count<span class="heading-period">.</span></h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="today-date" id="headerDate"></span>
+          <button class="icon-button mobile-theme" id="mobileThemeToggle" aria-label="Toggle color theme">☾</button>
+          <span class="avatar" aria-hidden="true">H</span>
+        </div>
+      </header>
+
+      <section class="daily-summary" aria-label="Today's overview">
+        <div class="summary-intro">
+          <span class="summary-sparkle">✳</span>
+          <div><strong>A little progress goes a long way.</strong><span>Your day, at a glance</span></div>
+        </div>
+        <div class="summary-stat"><span class="summary-icon green">✓</span><span><strong id="summaryHabit">0</strong><small>habits today</small></span></div>
+        <div class="summary-stat"><span class="summary-icon peach">◷</span><span><strong id="summaryStudy">0m</strong><small>focused today</small></span></div>
+        <div class="summary-stat"><span class="summary-icon lilac">☺</span><span><strong id="summaryMood">—</strong><small>today's mood</small></span></div>
+      </section>
+
+      <section class="view-panel active" id="view-timer" aria-labelledby="pageTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">FOCUS WITH INTENTION</p><h2>Study timer</h2><p class="section-subtitle">A little focus can take you a long way.</p></div>
+          <label class="subject-picker">STUDYING
+            <select id="subjectSelect" aria-label="Choose a study subject">
+              <option>Physics</option><option>Mathematics</option><option>Programming</option><option>Biology</option><option>Philosophy</option><option>Languages</option><option>Other</option>
+            </select>
+          </label>
+        </div>
+        <div class="timer-layout">
+          <article class="timer-card">
+            <div class="timer-tabs" role="tablist" aria-label="Timer mode">
+              <button class="timer-tab active" data-mode="pomodoro" role="tab" aria-selected="true">Pomodoro</button>
+              <button class="timer-tab" data-mode="stopwatch" role="tab" aria-selected="false">Stopwatch</button>
+              <button class="timer-tab" data-mode="custom" role="tab" aria-selected="false">Custom</button>
+            </div>
+            <div class="timer-settings" id="timerSettings">
+              <label>Focus <input id="focusMinutes" type="number" min="1" max="180" value="25" aria-label="Focus minutes"> min</label>
+              <span class="settings-divider" aria-hidden="true">·</span>
+              <label>Short break <input id="breakMinutes" type="number" min="1" max="60" value="5" aria-label="Short break minutes"> min</label>
+              <span class="settings-divider" aria-hidden="true">·</span>
+              <label>Long break <input id="longBreakMinutes" type="number" min="1" max="60" value="15" aria-label="Long break minutes"> min</label>
+            </div>
+            <label class="custom-setting hidden" id="customSetting">DURATION <span><input id="customMinutes" type="number" min="1" max="600" value="45" aria-label="Custom timer duration in minutes"> minutes</span></label>
+            <div class="pomodoro-rounds" id="pomodoroRounds" aria-live="polite">
+              <span id="pomodoroRoundLabel">ROUND 1 OF 4</span>
+              <div class="round-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="timer-clock">
+              <span class="timer-caption" id="timerCaption">FOCUS SESSION</span>
+              <span class="timer-display" id="timerDisplay" aria-live="off">25:00</span>
+              <span class="timer-state" id="timerState" aria-live="polite">Ready when you are</span>
+              <div class="timer-progress-track" id="timerProgressBar" role="progressbar" aria-label="Timer progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span class="timer-progress-fill" id="timerProgress"></span>
+              </div>
+            </div>
+            <div class="timer-controls">
+              <button class="button button-primary timer-start" id="timerStart">Start focus <span>→</span></button>
+              <button class="button button-quiet" id="timerReset">Reset</button>
+            </div>
+            <p class="timer-helper"><span class="live-dot"></span><span id="timerHelper">Your focus time is saved automatically.</span></p>
+          </article>
+          <aside class="focus-aside">
+            <article class="focus-note">
+              <span class="note-illustration">✳</span><p class="eyebrow">A GENTLE REMINDER</p><h3>One thing at a time.</h3><p>Give yourself permission to focus on just this moment. The rest can wait.</p>
+            </article>
+            <article class="session-card">
+              <div class="card-title-row"><div><p class="eyebrow">YOUR PROGRESS</p><h3>Focus overview</h3></div><span class="progress-glyph">↗</span></div>
+              <div class="focus-metric"><span class="metric-icon peach">◷</span><div><strong id="focusToday">0m</strong><small>focused today</small></div></div>
+              <div class="focus-metric"><span class="metric-icon green">✓</span><div><strong id="completedSessions">0</strong><small>sessions completed</small></div></div>
+              <div class="recent-session-title"><span>Recent sessions</span><button class="text-button" data-go="statistics">View all</button></div>
+              <div id="recentSessions" class="recent-sessions"><p class="empty-small">Your completed sessions will show up here.</p></div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view-panel" id="view-habits" aria-labelledby="pageTitle" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">SHOW UP FOR YOURSELF</p><h2>Your habits</h2><p class="section-subtitle">Every small action is a vote for who you want to become.</p></div>
+          <button class="button button-primary" id="addHabitButton"><span>＋</span> New habit</button>
+        </div>
+        <section class="habit-list-section" aria-labelledby="habitListTitle">
+          <div class="card-title-row habit-list-heading"><div><p class="eyebrow">ONE SMALL STEP AT A TIME</p><h3 id="habitListTitle">Your routines</h3></div><span class="week-summary" id="habitCount"></span></div>
+          <div class="habit-list" id="habitList" role="list"></div>
+        </section>
+        <article class="content-card habit-week-card">
+          <div class="card-title-row"><div><p class="eyebrow">YOUR LAST SEVEN DAYS</p><h3>This week</h3></div><span class="week-summary" id="habitWeekSummary">0 completed</span></div>
+          <div class="habit-week-grid" id="habitWeekGrid" role="group" aria-label="This week's habit statuses"></div>
+        </article>
+        <div class="habit-stat-grid">
+          <article class="habit-stat"><span class="stat-label">COMPLETION RATE</span><strong id="habitRate">0%</strong><div class="mini-progress"><span id="habitRateBar"></span></div></article>
+          <article class="habit-stat"><span class="stat-label">PERFECT DAYS</span><strong id="perfectDays">0</strong><span class="stat-foot">days fully completed</span></article>
+          <article class="habit-stat"><span class="stat-label">TOTAL ENTRIES</span><strong id="totalEntries">0</strong><span class="stat-foot">tracked days</span></article>
+        </div>
+        <article class="content-card heatmap-card">
+          <div class="card-title-row heatmap-head"><div><p class="eyebrow">YOUR CONSISTENCY</p><h3 id="heatmapHabitTitle">Habit activity</h3></div><div class="range-switch" role="group" aria-label="Heatmap date range"><button class="range-button active" data-days="90">90 days</button><button class="range-button" data-days="365">365 days</button></div></div>
+          <div class="heatmap-summary"><span id="heatmapPeriod">Last 90 days</span><span id="heatmapHint">Click a day to update its status</span></div>
+          <div class="heatmap-scroll"><div class="heatmap-wrap"><div class="weekday-labels" id="weekdayLabels"></div><div class="heatmap-content"><div class="month-labels" id="monthLabels"></div><div class="heatmap-grid" id="heatmapGrid" role="grid" aria-label="Habit activity calendar"></div></div></div></div>
+          <div class="heatmap-legend" aria-label="Habit status legend"><span><i class="level-0"></i>Not tracked</span><span><i class="level-1"></i>Completed</span><span><i class="level-2"></i>Partial</span><span><i class="level-3"></i>Missed</span></div>
+        </article>
+        <div class="streak-grid">
+          <article class="streak-card"><span class="streak-icon">✳</span><div><span class="stat-label">CURRENT STREAK</span><strong id="currentStreak">0 <small>days</small></strong></div><span class="streak-note">Keep the momentum going</span></article>
+          <article class="streak-card"><span class="streak-icon muted-streak">↗</span><div><span class="stat-label">LONGEST STREAK</span><strong id="longestStreak">0 <small>days</small></strong></div><span class="streak-note">Your personal best</span></article>
+        </div>
+      </section>
+
+      <section class="view-panel" id="view-mood" aria-labelledby="pageTitle" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">CHECK IN WITH YOURSELF</p><h2>How are you feeling?</h2><p class="section-subtitle">There's no right or wrong way to feel. Take a moment for you.</p></div>
+        </div>
+        <article class="content-card calendar-card">
+          <div class="card-title-row"><div><p class="eyebrow">YOUR CHECK-INS</p><h3 id="calendarMonthTitle"></h3></div><div class="calendar-controls"><button class="icon-button" id="previousMonth" aria-label="Previous month">‹</button><button class="icon-button" id="nextMonth" aria-label="Next month">›</button></div></div>
+          <div class="calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="mood-calendar" id="moodCalendar" role="grid" aria-label="Mood calendar"></div>
+          <div class="calendar-legend"><span><i class="legend-dot mood-veryHappy"></i> Very happy</span><span><i class="legend-dot mood-happy"></i> Happy</span><span><i class="legend-dot mood-neutral"></i> Neutral</span><span><i class="legend-dot mood-sad"></i> Sad</span><span><i class="legend-dot mood-angry"></i> Angry</span><span><i class="legend-dot mood-tired"></i> Tired</span></div>
+          <div class="selected-day-row" id="selectedMoodEntry"><span>Select a day to view its check-in.</span></div>
+        </article>
+        <form class="content-card mood-card" id="moodForm">
+          <div class="mood-form-heading">
+            <div><p class="eyebrow">A MOMENT FOR YOU</p><h3>How are you feeling?</h3></div>
+            <span class="mood-date-label" id="moodDateLabel"></span>
+          </div>
+          <div class="mood-prompt"><span>DAILY REFLECTION</span><p id="moodPrompt"></p></div>
+          <div class="mood-options" id="moodOptions" role="group" aria-label="Choose your mood">
+            <button type="button" class="mood-option" data-mood="veryHappy" aria-label="Very Happy"><span>😍</span><small>Very happy</small></button>
+            <button type="button" class="mood-option" data-mood="happy" aria-label="Happy"><span>😊</span><small>Happy</small></button>
+            <button type="button" class="mood-option" data-mood="neutral" aria-label="Neutral"><span>😐</span><small>Neutral</small></button>
+            <button type="button" class="mood-option" data-mood="sad" aria-label="Sad"><span>😢</span><small>Sad</small></button>
+            <button type="button" class="mood-option" data-mood="angry" aria-label="Angry"><span>😡</span><small>Angry</small></button>
+            <button type="button" class="mood-option" data-mood="tired" aria-label="Tired"><span>😴</span><small>Tired</small></button>
+          </div>
+          <div class="mood-extra-fields">
+            <label class="weather-field" for="moodWeather">Weather around you <span>OPTIONAL</span>
+              <select id="moodWeather">
+                <option value="">Choose the weather</option>
+                <option value="sunny">☀️ Sunny</option>
+                <option value="cloudy">☁️ Cloudy</option>
+                <option value="rainy">🌧️ Rainy</option>
+                <option value="windy">🌬️ Windy</option>
+                <option value="snowy">❄️ Snowy</option>
+                <option value="stormy">⛈️ Stormy</option>
+                <option value="indoors">🏠 Indoors / not sure</option>
+              </select>
+            </label>
+            <div class="notes-area">
+              <label for="moodNotes"><span id="moodNotesLabel">A few words about today</span><span>OPTIONAL</span></label>
+              <textarea id="moodNotes" rows="3" maxlength="500" placeholder="Write anything you'd like to remember."></textarea>
+              <div class="notes-footer"><span id="notesSaveState">Your check-in is saved when you tap save</span><span id="notesCount">0 / 500</span></div>
+            </div>
+          </div>
+          <div class="mood-form-actions"><span class="mood-save-hint" id="moodSaveHint">Choose a mood, weather, or add a note.</span><button class="button button-primary" id="saveMoodButton" type="submit">Save check-in</button></div>
+        </form>
+      </section>
+
+      <section class="view-panel" id="view-statistics" aria-labelledby="pageTitle" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">NOTICE HOW FAR YOU'VE COME</p><h2>Your progress</h2><p class="section-subtitle">A reflection of all the effort you've been putting in.</p></div>
+          <div class="data-actions"><button class="button button-secondary" id="exportButton">↓ Export</button><button class="button button-secondary" id="importButton">↑ Import</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+        </div>
+        <div class="stats-overview">
+          <article class="overview-card"><span class="overview-icon peach">◷</span><span class="stat-label">TOTAL STUDY TIME</span><strong id="statTotalTime">0m</strong><small>all time</small></article>
+          <article class="overview-card"><span class="overview-icon green">✓</span><span class="stat-label">STUDY SESSIONS</span><strong id="statTotalSessions">0</strong><small>sessions logged</small></article>
+          <article class="overview-card"><span class="overview-icon lilac">⌁</span><span class="stat-label">DAILY AVERAGE</span><strong id="statDailyAverage">0m</strong><small>since your first session</small></article>
+        </div>
+        <article class="content-card study-chart-card">
+          <div class="card-title-row"><div><p class="eyebrow">STUDY RHYTHM</p><h3>This week</h3></div><span class="chart-units">Minutes focused</span></div>
+          <div class="study-chart" id="studyChart" role="img" aria-label="Daily study time this week"></div>
+        </article>
+        <div class="stats-two-column">
+          <article class="content-card"><div class="card-title-row"><div><p class="eyebrow">YOUR ROUTINE</p><h3>Weekly & monthly</h3></div></div><div class="period-stats"><div><span>This week</span><strong id="weeklyTime">0m</strong><small id="weeklySessions">0 sessions</small></div><div><span>This month</span><strong id="monthlyTime">0m</strong><small id="monthlySessions">0 sessions</small></div></div></article>
+          <article class="content-card"><div class="card-title-row"><div><p class="eyebrow">WHERE YOU FOCUS</p><h3>Time by subject</h3></div></div><div id="subjectBreakdown" class="subject-breakdown"><p class="empty-small">Your subject breakdown will appear after a study session.</p></div></article>
+        </div>
+        <article class="content-card session-history-card">
+          <div class="card-title-row"><div><p class="eyebrow">A RECORD OF YOUR EFFORT</p><h3>Study session history</h3></div><span class="chart-units" id="sessionHistoryCount">0 sessions</span></div>
+          <div id="sessionHistory" class="session-history" role="list" aria-label="Study session history"><p class="empty-small">Your study sessions will appear here after you pause or finish a timer.</p></div>
+        </article>
+        <article class="content-card habit-statistics-card">
+          <div class="card-title-row"><div><p class="eyebrow">SMALL STEPS, REAL CHANGE</p><h3>Habit overview</h3></div><label class="habit-select-wrap stats-habit-select"><span class="sr-only">Select habit statistics</span><select id="statsHabitSelect" aria-label="Select habit for statistics"></select></label></div>
+          <div class="stats-habit-progress"><div><span>Completion rate</span><strong id="statsHabitRate">0%</strong></div><div class="wide-progress"><span id="statsHabitRateBar"></span></div></div>
+          <div class="habit-detail-stats"><div><span class="detail-dot completed-dot"></span><span>Completed</span><strong id="statsCompleted">0</strong></div><div><span class="detail-dot partial-dot"></span><span>Partial</span><strong id="statsPartial">0</strong></div><div><span class="detail-dot missed-dot"></span><span>Missed</span><strong id="statsMissed">0</strong></div><div><span class="detail-dot neutral-dot"></span><span>Total entries</span><strong id="statsEntries">0</strong></div><div><span class="detail-dot streak-dot"></span><span>Current streak</span><strong id="statsCurrentStreak">0 days</strong></div><div><span class="detail-dot best-dot"></span><span>Longest streak</span><strong id="statsLongestStreak">0 days</strong></div></div>
+        </article>
+        <div class="data-footnote">Your data stays on this device. Haven does not sync data between devices.</div>
+      </section>
+
+      <footer class="app-footer"><span>Made for your everyday,</span><strong> with care <span>♥</span></strong></footer>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Main navigation">
+    <button class="nav-link active" data-view="timer" aria-label="Timer"><span class="nav-icon">◷</span><span>Timer</span></button>
+    <button class="nav-link" data-view="habits" aria-label="Habits"><span class="nav-icon">▦</span><span>Habits</span></button>
+    <button class="nav-link" data-view="mood" aria-label="Mood"><span class="nav-icon">☺</span><span>Mood</span></button>
+    <button class="nav-link" data-view="statistics" aria-label="Statistics"><span class="nav-icon">⌁</span><span>Stats</span></button>
+  </nav>
+  <dialog id="habitDialog" class="app-dialog">
+    <form method="dialog" id="habitForm">
+      <button class="dialog-close" value="cancel" aria-label="Close dialog">×</button>
+      <p class="eyebrow" id="habitDialogEyebrow">START SOMETHING GOOD</p><h2 id="habitDialogTitle">Create a habit</h2><p class="section-subtitle">Give this little ritual a name.</p>
+      <label class="dialog-field" for="habitNameInput">Habit name<input id="habitNameInput" type="text" maxlength="40" placeholder="e.g. Read for 20 minutes" required></label>
+      <div class="dialog-actions"><button class="button button-secondary" value="cancel">Cancel</button><button class="button button-primary" id="saveHabitButton" value="save">Save habit</button></div>
+    </form>
+  </dialog>
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
