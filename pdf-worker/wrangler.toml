@@ -1,4 +1,4 @@
-name = "haven-pdf-summary-worker"
+name = "skyscraper-pdf-summary-worker"
 main = "index.mjs"
 compatibility_date = "2026-12-13"
 

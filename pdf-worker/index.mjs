@@ -46,7 +46,7 @@ function constantTimeEqual(left, right) {
 }
 
 function isAuthorized(request, env) {
-  const expected = env.HAVEN_ACCESS_CODE || "";
+  const expected = env.SKYSCRAPER_ACCESS_CODE || "";
   const authorization = request.headers.get("Authorization") || "";
   const provided = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   return expected.length >= 24 && expected.length <= 128 &&
@@ -149,7 +149,7 @@ async function handleRequest(request, env) {
   try {
     quota = await useDailyQuota(env);
   } catch (error) {
-    console.error("Haven daily usage protection failed:", error.message);
+    console.error("Skyscraper daily usage protection failed:", error.message);
     return jsonResponse(request, { error: "Could not verify the daily usage limit. Try again later." }, 503);
   }
   if (!quota.allowed) {
@@ -185,7 +185,7 @@ async function handleRequest(request, env) {
       }
     );
   } catch (error) {
-    console.error("Haven could not reach Gemini:", error.message);
+    console.error("Skyscraper could not reach Gemini:", error.message);
     return jsonResponse(request, { error: "The AI provider could not be reached. This attempt used one daily request." }, 502);
   }
 
@@ -221,7 +221,7 @@ export default {
     try {
       return await handleRequest(request, env);
     } catch (error) {
-      console.error("Haven PDF Worker request failed:", error.message);
+      console.error("Skyscraper PDF Worker request failed:", error.message);
       return jsonResponse(request, { error: "The summary service encountered an error. Try again later." }, 500);
     }
   }

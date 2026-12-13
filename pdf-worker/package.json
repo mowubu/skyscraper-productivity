@@ -1,5 +1,5 @@
 {
-  "name": "haven-pdf-summary-worker",
+  "name": "skyscraper-pdf-summary-worker",
   "private": true,
   "engines": {
     "node": ">=22.19.0"
