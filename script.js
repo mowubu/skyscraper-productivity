@@ -225,8 +225,8 @@
       if (!raw) return emptyData();
       return sanitizeData(JSON.parse(raw));
     } catch (error) {
-      console.error("Haven could not load saved data:", error);
-      showToast("Saved data could not be read. A fresh Haven workspace was opened.", true);
+      console.error("Skyscraper could not load saved data:", error);
+      showToast("Saved data could not be read. A fresh Skyscraper workspace was opened.", true);
       return emptyData();
     }
   }
@@ -239,7 +239,7 @@
       saveErrorShown = false;
       return true;
     } catch (error) {
-      console.error("Haven could not save data:", error);
+      console.error("Skyscraper could not save data:", error);
       if (announceError && !saveErrorShown) {
         showToast("Your browser could not save this change. Check available storage space.", true);
         saveErrorShown = true;
@@ -440,7 +440,7 @@
         localStorage.setItem(PDF_API_URL_KEY, origin);
         sessionStorage.setItem(PDF_ACCESS_CODE_KEY, accessCode);
       } catch (error) {
-        console.warn("Haven could not remember the PDF connection for this tab:", error);
+        console.warn("Skyscraper could not remember the PDF connection for this tab:", error);
       }
       setPdfConnectionStatus("Connected. Your access code stays in this tab only.");
     } catch (error) {
@@ -472,7 +472,7 @@
       sessionStorage.removeItem(PDF_ACCESS_CODE_KEY);
       setPdfConnectionStatus("Disconnected. The access code was removed from this tab.");
     } catch (error) {
-      console.error("Haven could not clear the PDF access code from this tab:", error);
+      console.error("Skyscraper could not clear the PDF access code from this tab:", error);
       setPdfConnectionStatus("Disconnected for now, but this tab could not clear the saved code. Close the tab to remove it.", true);
     }
     updatePdfControls();
@@ -483,7 +483,7 @@
     pdfAccessCode = sessionStorage.getItem(PDF_ACCESS_CODE_KEY) || "";
     $("#pdfAccessCode").value = pdfAccessCode;
   } catch (error) {
-    console.warn("Haven could not restore the PDF connection settings:", error);
+    console.warn("Skyscraper could not restore the PDF connection settings:", error);
   }
 
   function getPdfJs() {
@@ -573,7 +573,7 @@
       if (operationId !== pdfOperationId) return;
       pdfExtractedText = pages.join("\n\n").trim();
       if (!pdfExtractedText) {
-        throw new Error("No selectable text was found. Scanned PDFs need OCR, which Haven does not support yet.");
+        throw new Error("No selectable text was found. Scanned PDFs need OCR, which Skyscraper does not support yet.");
       }
       $("#pdfTextPreview").textContent = pdfExtractedText.slice(0, 1800) +
         (pdfExtractedText.length > 1800 ? "\n\n… Preview shortened. The full extracted text will be summarized." : "");
@@ -627,7 +627,7 @@
       if (operationId !== pdfOperationId) return;
       $("#pdfSummaryOutput").textContent = result.summary;
       $("#pdfSummaryOutput").hidden = false;
-      setPdfSummaryStatus("Summary ready. Haven did not save it.");
+      setPdfSummaryStatus("Summary ready. Skyscraper did not save it.");
     } catch (error) {
       if (operationId !== pdfOperationId || error.name === "AbortError") return;
       setPdfSummaryStatus(error.message || "Could not reach the AI service. Check your connection.", true);
@@ -1641,11 +1641,11 @@
     const file = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(file);
-    link.download = `haven-backup-${todayKey}.json`;
+    link.download = `skyscraper-backup-${todayKey}.json`;
     link.click();
     const objectUrl = link.href;
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    showToast("Your Haven backup has been exported.");
+    showToast("Your Skyscraper backup has been exported.");
   });
   $("#importButton").addEventListener("click", () => $("#importFile").click());
   $("#importFile").addEventListener("change", async (event) => {
@@ -1658,8 +1658,8 @@
       try {
         localStorage.setItem(BACKUP_KEY, JSON.stringify(data));
       } catch (error) {
-        console.error("Haven could not create a pre-import backup:", error);
-        showToast("Import cancelled because Haven could not back up your current data.", true);
+        console.error("Skyscraper could not create a pre-import backup:", error);
+        showToast("Import cancelled because Skyscraper could not back up your current data.", true);
         return;
       }
       const previous = data;
@@ -1676,7 +1676,7 @@
       renderAll();
       showToast("Backup imported successfully. Your previous data is backed up.");
     } catch (error) {
-      console.warn("Haven rejected an import file:", error);
+      console.warn("Skyscraper rejected an import file:", error);
       showToast(error instanceof SyntaxError ? "That file is not valid JSON." : error.message || "That backup file is not valid.", true);
     }
   });

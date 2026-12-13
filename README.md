@@ -1,4 +1,4 @@
-# Haven
+# Skyscraper
 
 A calm, browser-based space for focus sessions, daily habits, mood check-ins, PDF summaries, and progress.
 
@@ -8,9 +8,9 @@ Open `index.html` in a modern web browser. The core app has no build step. PDF r
 
 ## Privacy and saved data
 
-Haven stores habits, check-ins, settings, and study sessions in the current browser's local storage. It does not send this information to a server, and it does not sync between browsers or devices. Use **Statistics → Export** to make a backup.
+Skyscraper stores habits, check-ins, settings, and study sessions in the current browser's local storage. It does not send this information to a server, and it does not sync between browsers or devices. Use **Statistics → Export** to make a backup.
 
-The PDF summary feature is separate: the PDF is parsed in your browser, and Haven does not save the file, extracted text, or summary. Only after you select **Summarize PDF**, extracted text is sent to your configured Cloudflare Worker and forwarded to Google Gemini. Do not use confidential or sensitive documents. The AI provider's own data and usage terms apply.
+The PDF summary feature is separate: the PDF is parsed in your browser, and Skyscraper does not save the file, extracted text, or summary. Only after you select **Summarize PDF**, extracted text is sent to your configured Cloudflare Worker and forwarded to Google Gemini. Do not use confidential or sensitive documents. The AI provider's own data and usage terms apply.
 
 ## Set up the private PDF summary service
 
@@ -27,12 +27,12 @@ This is a shared passcode, not individual user accounts. Anyone with the Worker 
    npx wrangler login
    npx wrangler deploy
    npx wrangler secret put GEMINI_API_KEY
-   npx wrangler secret put HAVEN_ACCESS_CODE
+   npx wrangler secret put SKYSCRAPER_ACCESS_CODE
    npx wrangler deploy
    ```
 
-   The first deploy creates the Worker. For `HAVEN_ACCESS_CODE`, generate a private value locally (for example, with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`), save it in a password manager, and paste it only into Wrangler's secure prompt and Haven's access-code field. Never share it publicly.
-3. In Haven, open **PDF summaries**, enter the deployed Worker base URL (ending in `.workers.dev`) and the private access code, then choose **Connect**. The access code is held in the current browser tab's session storage; **Disconnect** removes it from that tab. The Worker URL is saved locally. To revoke a code everywhere, replace the `HAVEN_ACCESS_CODE` secret and reconnect with the new code.
+   The first deploy creates the Worker. For `SKYSCRAPER_ACCESS_CODE`, generate a private value locally (for example, with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`), save it in a password manager, and paste it only into Wrangler's secure prompt and Skyscraper's access-code field. Never share it publicly.
+3. In Skyscraper, open **PDF summaries**, enter the deployed Worker base URL (ending in `.workers.dev`) and the private access code, then choose **Connect**. The access code is held in the current browser tab's session storage; **Disconnect** removes it from that tab. The Worker URL is saved locally. To revoke a code everywhere, replace the `SKYSCRAPER_ACCESS_CODE` secret and reconnect with the new code.
 4. Choose a text-based PDF and select **Summarize PDF**. Scanned PDFs, password-protected PDFs, files over 15 MB, documents over 200 pages, and extracted text over 40,000 characters are not supported.
 
 The Worker permits the published `https://mowubu.github.io` origin and local development at `http://localhost:8000`. If you change the app's origin, update the `ALLOWED_ORIGINS` list in `pdf-worker/index.mjs` and redeploy. The Worker uses Google's `gemini-3.5-flash-lite` model; provider model access, quota, data-use terms, and pricing are controlled by Google and can change.
@@ -43,4 +43,4 @@ PDF.js is loaded from cdnjs at a pinned version and is distributed under the Apa
 
 To publish this static app, open the repository's **Settings → Pages**, choose **Deploy from a branch**, select `main` and the `/ (root)` folder, then save. The site will be available at:
 
-`https://mowubu.github.io/haven-productivity-app/`
+`https://mowubu.github.io/skyscraper-productivity/`
